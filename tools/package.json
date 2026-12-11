@@ -1,0 +1,20 @@
+{
+  "name": "tecvit-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build-lessons": "tsx build-lessons.ts",
+    "test": "tsx streak.test.ts",
+    "build-reward": "tsx build-reward.ts"
+  },
+  "dependencies": {
+    "@quran.ws/text": "*",
+    "@quran.ws/tajwid-rules": "*",
+    "quran-json": "3.1.2"
+  },
+  "devDependencies": {
+    "tsx": "*",
+    "typescript": "*",
+    "@types/node": "*"
+  }
+}

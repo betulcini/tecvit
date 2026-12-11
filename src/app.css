@@ -1,0 +1,312 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource/amiri-quran/arabic-400.css';
+@import '@fontsource/amiri/arabic-400.css';
+@import '@fontsource/amiri/arabic-700.css';
+@import '@fontsource/aref-ruqaa/arabic-400.css';
+@import '@fontsource/aref-ruqaa/arabic-700.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+
+@font-face {
+	font-family: 'KFGQPC Uthmanic Hafs';
+	src: url('./lib/assets/fonts/UthmanicHafs-v-3.0.ttf') format('truetype');
+	font-display: swap;
+}
+
+:root {
+	--bg: #faf8f5;
+	--paper: #fffdf9;
+	--soft: #f0ede4;
+	--line: #e4ded1;
+	--ink: #2f3e34;
+	--muted: #627066;
+	--sage: #84a98c;
+	--sage-deep: #3f6b52;
+	--on-sage: #1d2a22;
+	--clay: #b85c3a;
+	--gold: #f3d27a;
+	--gold-line: #d4a72c;
+	--shadow: 0 1px 0 rgb(47 62 52 / 0.04), 0 8px 24px -12px rgb(47 62 52 / 0.18);
+
+	/* tecvit renkleri (krem zeminde okunabilir koyu tonlar) */
+	--c-idgham: #2563a8;
+	--c-ihfa: #1e7b4e;
+	--c-iklab: #c2570c;
+	--c-izhar: #9a6a00;
+	--c-med: #c0392b;
+	--c-kalkale: #7439c2;
+	--c-upcoming: #8d978f;
+	--m-kalin: rgb(31 47 92 / 0.10);
+	--m-peltek: rgb(20 163 163 / 0.2);
+
+	--ar-scale: 1;
+	--text-scale: 1;
+	--font-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+	--font-ar: 'KFGQPC Uthmanic Hafs', 'Amiri Quran', 'Traditional Arabic', serif;
+	color-scheme: light;
+}
+
+:root[data-theme='contrast'] {
+	--bg: #101814;
+	--paper: #17221c;
+	--soft: #1f2d25;
+	--line: #34463b;
+	--ink: #f4f1e8;
+	--muted: #b8c4bb;
+	--sage: #84a98c;
+	--sage-deep: #a8cdb0;
+	--on-sage: #101814;
+	--clay: #ff9a7a;
+	--gold: #e9c45a;
+	--gold-line: #ffd866;
+	--shadow: none;
+	--c-idgham: #7db4ff;
+	--c-ihfa: #69d79b;
+	--c-iklab: #ff9a55;
+	--c-izhar: #ffd25a;
+	--c-med: #ff7a6b;
+	--c-kalkale: #c79bff;
+	--c-upcoming: #6f7c73;
+	--m-kalin: rgb(125 150 255 / 0.28);
+	--m-peltek: rgb(60 220 220 / 0.28);
+	color-scheme: dark;
+}
+
+/* Arapça arayüz: sağdan sola düzen ve Arapça yazı tipleri */
+:root[lang='ar'] {
+	--font-ui: 'IBM Plex Sans Arabic', 'Inter Variable', system-ui, sans-serif;
+	--font-display: 'Amiri', 'Newsreader Variable', serif;
+}
+:root[lang='ar'] body {
+	line-height: 1.85;
+}
+:root[lang='ar'] h1,
+:root[lang='ar'] h2,
+:root[lang='ar'] h3 {
+	letter-spacing: 0;
+	font-weight: 700;
+}
+
+* {
+	box-sizing: border-box;
+}
+html {
+	-webkit-text-size-adjust: 100%;
+	font-size: calc(16px * var(--text-scale));
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--ink);
+	font-family: var(--font-ui);
+	font-size: 1rem;
+	line-height: 1.6;
+	padding-bottom: env(safe-area-inset-bottom);
+}
+h1,
+h2,
+h3 {
+	font-family: var(--font-display);
+	font-weight: 500;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	margin: 0;
+}
+h1 {
+	font-size: clamp(2rem, 5vw, 3rem);
+}
+h2 {
+	font-size: 1.5rem;
+}
+h3 {
+	font-size: 1.15rem;
+}
+p {
+	margin: 0;
+}
+a {
+	color: var(--sage-deep);
+	text-underline-offset: 3px;
+}
+:focus-visible {
+	outline: 3px solid var(--gold-line);
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+.wrap {
+	width: min(100% - 2rem, 62rem);
+	margin-inline: auto;
+}
+.muted {
+	color: var(--muted);
+}
+/* sayfa ızgaraları içeriğe göre genişleyip taşmasın */
+.page {
+	grid-template-columns: minmax(0, 1fr);
+}
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* düğmeler */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0.45rem 1.1rem;
+	border-radius: 999px;
+	border: 1.5px solid var(--line);
+	background: var(--paper);
+	color: var(--ink);
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+	text-decoration: none;
+	transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.btn:hover {
+	border-color: var(--sage);
+	background: var(--soft);
+}
+.btn:active {
+	transform: translateY(1px);
+}
+.btn.primary {
+	background: var(--sage);
+	border-color: var(--sage);
+	color: var(--on-sage);
+}
+.btn.primary:hover {
+	background: color-mix(in srgb, var(--sage) 88%, black);
+}
+.btn.rec {
+	background: var(--clay);
+	border-color: var(--clay);
+	color: #fff;
+}
+:root[data-theme='contrast'] .btn.rec {
+	color: #101814;
+}
+.btn.icon {
+	width: 2.75rem;
+	padding: 0;
+}
+.btn.small {
+	min-height: 2.25rem;
+	padding: 0.2rem 0.8rem;
+	font-size: 0.9rem;
+}
+.btn[disabled] {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.seg {
+	display: inline-flex;
+	border: 1.5px solid var(--line);
+	border-radius: 999px;
+	overflow: hidden;
+	background: var(--paper);
+}
+.seg button {
+	border: 0;
+	background: transparent;
+	color: var(--ink);
+	font: inherit;
+	font-size: 0.92rem;
+	padding: 0.45rem 0.85rem;
+	min-height: 2.5rem;
+	cursor: pointer;
+}
+.seg button[aria-pressed='true'],
+.seg button[aria-selected='true'] {
+	background: var(--sage);
+	color: var(--on-sage);
+	font-weight: 600;
+}
+.card {
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	box-shadow: var(--shadow);
+}
+
+/* ---------- Arapça metin ve tecvit renkleri ---------- */
+.ar {
+	font-family: var(--font-ar);
+	direction: rtl;
+	font-size: calc(2.1rem * var(--ar-scale));
+	line-height: 2.5;
+	text-align: center;
+	font-feature-settings: 'liga' 1, 'calt' 1;
+}
+.w {
+	display: inline;
+	border-radius: 0.4em;
+	padding: 0.1em 0.14em;
+	cursor: pointer;
+	transition: background-color 0.18s ease, color 0.18s ease;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+.w:hover {
+	background: color-mix(in srgb, var(--sage) 16%, transparent);
+}
+.w.active {
+	background: var(--gold);
+	box-shadow: 0 0 0 2px var(--gold-line);
+	color: #1d2a22;
+}
+:root[data-theme='contrast'] .w.active {
+	background: rgb(233 196 90 / 0.3);
+	color: inherit;
+}
+.w.upcoming .r:not(.keep) {
+	color: var(--c-upcoming);
+	border-color: transparent;
+}
+.r {
+	position: relative;
+}
+.c-idgham { color: var(--c-idgham); border-bottom: solid 2px; }
+.c-ihfa { color: var(--c-ihfa); border-bottom: dashed 2px; }
+.c-iklab { color: var(--c-iklab); border-bottom: dotted 2px; }
+.c-izhar { color: var(--c-izhar); border-bottom: double 4px; }
+.c-med { color: var(--c-med); border-bottom: solid 4px; }
+.c-kalkale { color: var(--c-kalkale); border-bottom: dotted 4px; }
+.m-k { background: var(--m-kalin); border-radius: 0.25em; }
+.m-p { background: var(--m-peltek); border-radius: 0.25em; }
+.m-kp { background: linear-gradient(var(--m-peltek), var(--m-peltek)), var(--m-kalin); border-radius: 0.25em; }
+.g::after {
+	content: '∿';
+	position: absolute;
+	top: -0.55em;
+	left: 50%;
+	transform: translateX(-50%);
+	font-family: var(--font-ui);
+	font-size: 0.5em;
+	line-height: 1;
+	opacity: 0.8;
+}
+.nohints .m-k, .nohints .m-p, .nohints .m-kp { background: none; }
+.nohints .g::after { display: none; }
+.end-mark {
+	font-family: 'Amiri Quran', var(--font-ar);
+	color: var(--sage-deep);
+	margin-inline: 0.25em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}

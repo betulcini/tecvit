@@ -1,0 +1,20 @@
+{
+	"mahir": {
+		"ar": "الْمَاهِرُ بِالْقُرْآنِ مَعَ السَّفَرَةِ الْكِرَامِ الْبَرَرَةِ",
+		"en": "One who is proficient in the Qur'an is associated with the noble, upright, recording angels",
+		"book": "muslim",
+		"number": "798"
+	},
+	"ihlas-sulus": {
+		"ar": "وَالَّذِي نَفْسِي بِيَدِهِ إِنَّهَا لَتَعْدِلُ ثُلُثَ الْقُرْآنِ",
+		"en": "By Him in Whose Hand my life is, this Surah is equal to one-third of the Qur'an",
+		"book": "bukhari",
+		"number": "5013"
+	},
+	"bakara-son": {
+		"ar": "مَنْ قَرَأَ بِالآيَتَيْنِ مِنْ آخِرِ سُورَةِ الْبَقَرَةِ فِي لَيْلَةٍ كَفَتَاهُ",
+		"en": "If somebody recited the last two Verses of Surat Al-Baqara at night, that will be sufficient for him",
+		"book": "bukhari",
+		"number": "5009"
+	}
+}

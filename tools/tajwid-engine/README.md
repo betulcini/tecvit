@@ -1,0 +1,1 @@
+Bu klasördeki kaynak dosyalar https://github.com/quran-ws/quran-tajweed deposundaki `packages/core/src` içeriğinden alınmıştır (MIT lisansı). Yalnızca ders verisi üretmek için kullanılır; uygulamaya dahil edilmez.
