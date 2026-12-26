@@ -24,9 +24,9 @@
 <div class="bar card" role="group" aria-label="Oynatıcı">
 	<div class="row">
 		<button class="btn icon" onclick={() => player.stepWord(-1)} aria-label="Önceki kelime" title="Önceki kelime"><Icon name="prev" /></button>
-		<button class="btn primary big" onclick={() => player.toggle()} aria-label={player.playing ? 'Duraklat' : 'Oynat'}>
+		<button class="btn primary big" onclick={() => player.toggle()} disabled={player.status === 'loading'} aria-label={player.playing ? 'Duraklat' : 'Oynat'}>
 			<Icon name={player.playing ? 'pause' : 'play'} size={22} />
-			{player.playing ? 'Duraklat' : 'Başla'}
+			{player.status === 'loading' ? 'Ses yükleniyor…' : player.playing ? 'Duraklat' : 'Başla'}
 		</button>
 		<button class="btn icon" onclick={() => player.stepWord(1)} aria-label="Sonraki kelime" title="Sonraki kelime"><Icon name="next" /></button>
 		{#if mode === 'esli'}
