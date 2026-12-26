@@ -63,6 +63,7 @@
 	<audio controls src={url} preload="metadata"></audio>
 	<div class="acts">
 		{#if onsample}<button class="btn small" onclick={() => onsample?.(rec)}>Örnek tilaveti dinle</button>{/if}
+		<a class="btn small" href={url} download={`tecvit-${rec.slug}-${new Date(rec.createdAt).toISOString().slice(0, 10)}.webm`}>Kaydı paylaşmak için indir</a>
 		<button class="btn small" aria-expanded={open} onclick={() => (open = !open)}>
 			Hataları işaretle{marks.length ? ` (${marks.length})` : ''}
 		</button>

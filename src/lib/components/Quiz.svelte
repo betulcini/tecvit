@@ -3,13 +3,14 @@
 	import { plain, type Layout } from '#lib/lessons';
 	import type { Cls, Run } from '#lib/types';
 
-	let { lay, onfinish }: { lay: Layout; onfinish?: (score: number, total: number) => void } = $props();
+	let { lay, onfinish, onlisten }: { lay: Layout; onfinish?: (score: number, total: number) => void; onlisten?: (wordIndex: number) => void } = $props();
 
 	interface Q {
-		kind: 'rule' | 'color';
+		kind: 'rule' | 'color' | 'reading';
 		cls: Cls;
 		rule: string;
 		wordText: string;
+		wordIndex: number;
 		runText: string;
 		options: string[];
 		answer: string;
@@ -19,9 +20,9 @@
 	const clean = (t: string) => t.replace(/\u200d/g, '');
 
 	function build(): Q[] {
-		const pool: { cls: Cls; run: Run; word: string }[] = [];
+		const pool: { cls: Cls; run: Run; word: string; i: number }[] = [];
 		for (const fw of lay.words)
-			for (const r of fw.word.runs) if (r.c && r.r) pool.push({ cls: r.c, run: r, word: plain(fw.word) });
+			for (const r of fw.word.runs) if (r.c && r.r) pool.push({ cls: r.c, run: r, word: plain(fw.word), i: fw.i });
 		const present = [...new Set(pool.map((p) => p.cls))];
 		const all = Object.keys(GROUPS) as Cls[];
 		const picked: typeof pool = [];
@@ -31,14 +32,15 @@
 		return shuffle(picked)
 			.slice(0, 5)
 			.map((p, i) => {
-				const kind: Q['kind'] = i % 3 === 2 ? 'color' : 'rule';
-				const label = (c: Cls) => (kind === 'rule' ? GROUPS[c].name : GROUPS[c].color);
+				const kind: Q['kind'] = i % 3 === 2 ? 'color' : i % 3 === 1 ? 'reading' : 'rule';
+				const label = (c: Cls) => kind === 'rule' ? GROUPS[c].name : kind === 'color' ? GROUPS[c].color : GROUPS[c].hint;
 				const others = shuffle(all.filter((c) => c !== p.cls)).slice(0, 3);
 				return {
 					kind,
 					cls: p.cls,
 					rule: p.run.r!,
 					wordText: p.word,
+					wordIndex: p.i,
 					runText: clean(p.run.t),
 					options: shuffle([p.cls, ...others]).map(label),
 					answer: label(p.cls)
@@ -51,11 +53,13 @@
 	let chosen = $state<string | null>(null);
 	let score = $state(0);
 	let finished = $state(false);
+	let missed = $state<Q[]>([]);
 
 	function choose(o: string) {
 		if (chosen) return;
 		chosen = o;
 		if (o === qs[i]!.answer) score += 1;
+		else missed = [...missed, qs[i]!];
 	}
 	function next() {
 		if (i + 1 >= qs.length) {
@@ -73,6 +77,11 @@
 		score = 0;
 		finished = false;
 	}
+	function retryMissed() {
+		qs = shuffle(missed);
+		missed = [];
+		i = 0; chosen = null; score = 0; finished = false;
+	}
 </script>
 
 <div class="quiz card">
@@ -81,12 +90,14 @@
 	{:else if finished}
 		<h3>{score} / {qs.length} doğru</h3>
 		<p class="muted">{score === qs.length ? 'Hepsi doğru.' : 'Yanlış yaptığın kuralları renkli metinde tekrar incele.'}</p>
+		{#if missed.length}<button class="btn primary" onclick={retryMissed}>Yanlışları tekrar çalış ({missed.length})</button>{/if}
 		<button class="btn" onclick={again}>Yeni sorular</button>
 	{:else}
 		{@const q = qs[i]!}
 		<p class="muted">Soru {i + 1} / {qs.length}</p>
-		{#if q.kind === 'rule'}
-			<p class="q">Bu kelimede vurgulanan bölümde hangi tecvit kuralı var?</p>
+		{#if onlisten && lay.words[qs[i]!.wordIndex]}<button class="btn small" onclick={() => onlisten?.(qs[i]!.wordIndex)}>Örneği dinle</button>{/if}
+		{#if q.kind !== 'color'}
+			<p class="q">{q.kind === 'rule' ? 'Vurgulanan bölümde hangi tecvit kuralı var?' : 'Vurgulanan bölümü nasıl okumalı?'}</p>
 			<p class="ar sample" dir="rtl" lang="ar">
 				{#each lay.words.filter((w) => plain(w.word) === q.wordText).slice(0, 1) as fw (fw.i)}
 					{#each fw.word.runs as r, ri (ri)}<span class:target={r.r === q.rule && r.c === q.cls}>{r.t}</span>{/each}

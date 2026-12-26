@@ -178,6 +178,7 @@
 	{#if mode === 'solo'}
 		<section class="sec">
 			<h2>{t('sec.record')}</h2>
+			<p class="muted">Eşli çalışma için aynı ayeti ayrı ayrı kaydedin. Kayıtlar bu cihazda kalır; her öğrenci kaydını indirip öğretmeniyle paylaşabilir. Tecvid değerlendirmesini öğretmen yapar.</p>
 			<RecorderPanel slug={lesson.slug} {lay} {player} />
 		</section>
 	{/if}
@@ -215,7 +216,7 @@
 
 	<section class="sec">
 		<h2>{t('sec.quiz')}</h2>
-		<Quiz {lay} onfinish={(s, n) => progress.quiz(lesson.slug, s, n)} />
+		<Quiz {lay} onfinish={(s, n) => progress.quiz(lesson.slug, s, n)} onlisten={player.hasAudio ? (i) => player.playWord(i) : undefined} />
 	</section>
 
 	<section class="sec">
