@@ -8,7 +8,7 @@
 	import RecordingCard from './RecordingCard.svelte';
 	import Icon from './Icon.svelte';
 
-	let { slug, lay, player }: { slug: string; lay: Layout; player: Player } = $props();
+	let { slug, lay, player, onrecorded }: { slug: string; lay: Layout; player: Player; onrecorded?: (duration: number, fullLesson: boolean) => void } = $props();
 
 	let recs = $state<Rec[]>([]);
 	let active: ActiveRecording | null = null;
@@ -18,6 +18,7 @@
 	let tick: ReturnType<typeof setInterval>;
 	let supported = $state(true);
 	let autoStop: ReturnType<typeof setTimeout>;
+	let completedLoop = false;
 	// svelte-ignore state_referenced_locally
 	let seenCycles = player.cycles;
 
@@ -53,6 +54,7 @@
 		secs = 0;
 		tick = setInterval(() => (secs += 1), 1000);
 		seenCycles = player.cycles;
+		completedLoop = false;
 		player.setSilent(true);
 		player.seek(player.start);
 		void player.play();
@@ -83,6 +85,7 @@
 			note: ''
 		});
 		progress.mark(slug, 'solo');
+		onrecorded?.(duration, completedLoop && player.ayah === null);
 		await refresh();
 	}
 
@@ -91,6 +94,7 @@
 		const c = player.cycles;
 		if (recording && c !== seenCycles) {
 			seenCycles = c;
+			completedLoop = true;
 			autoStop = setTimeout(() => void finish(), 1500);
 		}
 	});

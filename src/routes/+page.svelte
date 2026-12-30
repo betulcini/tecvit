@@ -12,6 +12,14 @@
 	const sampleLay = layout(sample);
 
 	const steps = ['dinle', 'esli', 'solo'] as const;
+	const sections = [
+		{ id: 'lesson', href: resolve('/ders/[slug]', { slug: lessons[0]!.slug }) },
+		{ id: 'rules', href: resolve('/tecvid') },
+		{ id: 'games', href: resolve('/oyunlar') },
+		{ id: 'progress', href: resolve('/ilerleme') },
+		{ id: 'records', href: resolve('/kayitlarim') },
+		{ id: 'profile', href: resolve('/profil') }
+	] as const;
 </script>
 
 <div class="wrap">
@@ -51,6 +59,22 @@
 		<p class="muted next">{t('home.next')}</p>
 	</section>
 
+	<section class="overview" aria-labelledby="overview-title">
+		<div>
+			<h2 id="overview-title">{t('home.sections')}</h2>
+			<p class="muted">{t('home.sectionsLead')}</p>
+		</div>
+		<div class="overview-grid">
+			{#each sections as section (section.id)}
+				<a class="card overview-card" href={section.href}>
+					<h3>{t(`home.section.${section.id}.title` as Key)}</h3>
+					<p class="muted">{t(`home.section.${section.id}.desc` as Key)}</p>
+					<span class="more">{t('common.open')} <span aria-hidden="true">→</span></span>
+				</a>
+			{/each}
+		</div>
+	</section>
+
 	<footer class="credits muted">
 		<p>{t('home.credits')}</p>
 	</footer>
@@ -87,6 +111,7 @@
 	.lessons h2 {
 		margin-bottom: 1rem;
 	}
+	.overview{display:grid;gap:1rem;margin-top:2.5rem}.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem}.overview-card{display:grid;gap:.45rem;padding:1rem 1.15rem;color:inherit;text-decoration:none}.overview-card:hover{border-color:var(--sage)}.overview-card h3{font-size:1.12rem}.more{color:var(--sage-deep);font-weight:650;font-size:.9rem}
 	ul {
 		list-style: none;
 		padding: 0;

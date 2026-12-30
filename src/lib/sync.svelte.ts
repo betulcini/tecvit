@@ -5,7 +5,7 @@ import type { State } from '#lib/streak';
 import { tecvidProgress, type ModuleProgressData } from '#lib/tecvid-progress.svelte';
 
 type SyncedData = { progress: State; tecvid: ModuleProgressData };
-const empty: SyncedData = { progress: { lessons: {}, days: {} }, tecvid: {} };
+const empty: SyncedData = { progress: { lessons: {}, days: {}, usage: {} }, tecvid: {} };
 const OWNER_KEY = 'tecvit:sync-owner';
 
 function mergeData(local: SyncedData, remote: Partial<SyncedData> | null): SyncedData {
@@ -25,17 +25,32 @@ function mergeData(local: SyncedData, remote: Partial<SyncedData> | null): Synce
 			const b = l.quiz;
 			merged.quiz = a && b ? (b.score / b.total >= a.score / a.total ? b : a) : (b ?? a);
 		}
+		if (r.timing || l.timing) {
+			const rt = r.timing;
+			const lt = l.timing;
+			const latest = (lt?.lastAt ?? 0) >= (rt?.lastAt ?? 0) ? lt : rt;
+			merged.timing = {
+				totalSeconds: Math.max(rt?.totalSeconds ?? 0, lt?.totalSeconds ?? 0),
+				bestSeconds: [rt?.bestSeconds, lt?.bestSeconds].filter((n): n is number => typeof n === 'number').reduce((best, n) => Math.min(best, n), Infinity),
+				lastSeconds: latest?.lastSeconds ?? 0,
+				sessions: Math.max(rt?.sessions ?? 0, lt?.sessions ?? 0),
+				lastAt: latest?.lastAt ?? 0
+			};
+			if (!Number.isFinite(merged.timing.bestSeconds)) delete merged.timing.bestSeconds;
+		}
 		lessons[slug] = merged;
 	}
 	const days = { ...remoteProgress.days, ...local.progress.days };
 	for (const [day, count] of Object.entries(remoteProgress.days)) days[day] = Math.max(count, local.progress.days[day] ?? 0);
+	const usage = { ...(remoteProgress.usage ?? {}), ...(local.progress.usage ?? {}) };
+	for (const [day, seconds] of Object.entries(remoteProgress.usage ?? {})) usage[day] = Math.max(seconds, local.progress.usage?.[day] ?? 0);
 	const remoteModules = incoming.tecvid ?? {};
 	const modules = { ...remoteModules, ...local.tecvid };
 	for (const [slug, r] of Object.entries(remoteModules)) {
 		const l = local.tecvid[slug];
 		if (l) modules[slug] = { ...(r.lastReviewedAt > l.lastReviewedAt ? r : l), completedAt: Math.min(r.completedAt, l.completedAt), bestScore: Math.max(r.bestScore, l.bestScore) };
 	}
-	return { progress: { lessons, days }, tecvid: modules };
+	return { progress: { lessons, days, usage }, tecvid: modules };
 }
 
 class Sync {

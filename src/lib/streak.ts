@@ -3,14 +3,15 @@ export interface Entry {
 	esli?: number;
 	solo?: number;
 	quiz?: { score: number; total: number };
+	timing?: { totalSeconds: number; bestSeconds?: number; lastSeconds: number; sessions: number; lastAt: number };
 }
 
 export type Step = 'dinle' | 'esli' | 'solo';
-export type State = { lessons: Record<string, Entry>; days: Days };
+export type State = { lessons: Record<string, Entry>; days: Days; usage?: Days };
 export type Days = Record<string, number>;
 
 export function emptyState(): State {
-	return { lessons: {}, days: {} };
+	return { lessons: {}, days: {}, usage: {} };
 }
 
 export function dayKey(date = new Date()) {

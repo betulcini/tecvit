@@ -24,6 +24,7 @@
 		});
 	});
 	const level = (n: number) => (n === 0 ? 0 : n < 2 ? 1 : n < 4 ? 2 : 3);
+	const formatDuration = (seconds: number) => `${Math.floor(seconds / 60)} dk ${String(seconds % 60).padStart(2, '0')} sn`;
 	const fmt = (k: string) => {
 		const [y, m, d] = k.split('-').map(Number) as [number, number, number];
 		return new Date(y, m - 1, d).toLocaleDateString(i18n.locale, { day: 'numeric', month: 'short' });
@@ -41,6 +42,15 @@
 		<div class="card stat"><span class="v">{progress.activeDays}</span><span class="muted">{t('pg.active')}</span></div>
 		<div class="card stat"><span class="v">{doneSteps}/{totalSteps}</span><span class="muted">{t('pg.steps')}</span></div>
 	</div>
+
+	<section>
+		<h2>Uygulama kullanım süresi</h2>
+		<div class="stats">
+			<div class="card stat"><span class="v">{Math.floor(progress.todayUsageSeconds / 60)} dk</span><span class="muted">Bugün uygulama açıkken</span></div>
+			<div class="card stat"><span class="v">{Math.floor(progress.totalUsageSeconds / 60)} dk</span><span class="muted">Toplam aktif kullanım</span></div>
+		</div>
+		<p class="muted note">Süre, uygulama bu sekmede görünür durumdayken sayılır; arka planda bekleme dahil edilmez.</p>
+	</section>
 
 	<section>
 		<h2>{t('pg.calendar')}</h2>
@@ -86,6 +96,9 @@
 					<div class="name">
 						<h3>{t(`lesson.${l.slug}.title` as Key)}</h3>
 						<p class="muted">{t(`lesson.${l.slug}.sub` as Key)}</p>
+						{#if e?.timing}
+							<p class="time-note">Toplam okuma: {formatDuration(e.timing.totalSeconds)} · {e.timing.sessions} tur{#if e.timing.bestSeconds} · En iyi tam sûre: {formatDuration(e.timing.bestSeconds)}{/if}</p>
+						{/if}
 					</div>
 					<ul class="pills">
 						{#each steps as s (s)}
@@ -225,4 +238,5 @@
 	.guest {
 		font-size: 0.92rem;
 	}
+	.time-note{margin-top:.35rem;font-size:.82rem;color:var(--sage-deep)}
 </style>

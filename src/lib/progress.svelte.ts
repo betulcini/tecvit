@@ -27,6 +27,7 @@ const OLD_KEY = 'tecvit:progress'; // v1: sadece dersler
 class Progress {
 	lessons = $state<Record<string, Entry>>({});
 	days = $state<Days>({});
+	usage = $state<Days>({});
 	/** yerel veri her değiştiğinde çağrılır (senkron için) */
 	private listeners = new Set<() => void>();
 	/** Bir adım İLK KEZ tamamlandığında dolar; ders ekranı ödül kartını bununla açar. */
@@ -40,6 +41,7 @@ class Progress {
 				const s = JSON.parse(raw) as State;
 				this.lessons = s.lessons ?? {};
 				this.days = s.days ?? {};
+				this.usage = s.usage ?? {};
 			} else {
 				const old = localStorage.getItem(OLD_KEY);
 				if (old) this.lessons = JSON.parse(old);
@@ -61,18 +63,25 @@ class Progress {
 	get activeDays() {
 		return Object.values(this.days).filter(Boolean).length;
 	}
+	get totalUsageSeconds() {
+		return Object.values(this.usage).reduce((sum, seconds) => sum + seconds, 0);
+	}
+	get todayUsageSeconds() {
+		return this.usage[dayKey()] ?? 0;
+	}
 	steps(slug: string): number {
 		const e = this.lessons[slug];
 		return e ? (['dinle', 'esli', 'solo'] as const).filter((s) => e[s]).length + (e.quiz ? 1 : 0) : 0;
 	}
 
 	snapshot(): State {
-		return { lessons: $state.snapshot(this.lessons), days: $state.snapshot(this.days) };
+		return { lessons: $state.snapshot(this.lessons), days: $state.snapshot(this.days), usage: $state.snapshot(this.usage) };
 	}
 	/** Birleştirilmiş durumu yerel veriye yazar (senkron sonrası). */
 	replace(s: State, notify = false) {
 		this.lessons = s.lessons;
 		this.days = s.days;
+		this.usage = s.usage ?? {};
 		this.save(notify);
 	}
 	reset() {
@@ -102,6 +111,27 @@ class Progress {
 	/** Adım işaretlemeden sadece bugünü çalışılmış sayar (ör. tek ayeti dinleme). */
 	activity() {
 		this.touch();
+		this.save();
+	}
+
+	addUsage(seconds: number) {
+		if (!Number.isFinite(seconds) || seconds < 1) return;
+		const k = dayKey();
+		this.usage = { ...this.usage, [k]: (this.usage[k] ?? 0) + Math.floor(seconds) };
+		this.save();
+	}
+
+	recordLessonTime(slug: string, seconds: number, fullLesson: boolean) {
+		const rounded = Math.max(1, Math.round(seconds));
+		const previous = this.lessons[slug]?.timing;
+		const timing = {
+			totalSeconds: (previous?.totalSeconds ?? 0) + rounded,
+			bestSeconds: fullLesson ? Math.min(previous?.bestSeconds ?? Infinity, rounded) : previous?.bestSeconds,
+			lastSeconds: rounded,
+			sessions: (previous?.sessions ?? 0) + 1,
+			lastAt: Date.now()
+		};
+		this.lessons[slug] = { ...this.lessons[slug], timing };
 		this.save();
 	}
 

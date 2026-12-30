@@ -14,6 +14,29 @@
 
 	onMount(() => {
 		void auth.init();
+		let last = performance.now();
+		let wasVisible = document.visibilityState === 'visible';
+		let remainder = 0;
+		const trackUsage = () => {
+			const now = performance.now();
+			if (wasVisible) {
+				const elapsed = now - last + remainder;
+				const seconds = Math.floor(elapsed / 1000);
+				remainder = elapsed - seconds * 1000;
+				if (seconds > 0) progress.addUsage(seconds);
+			} else remainder = 0;
+			last = now;
+			wasVisible = document.visibilityState === 'visible';
+		};
+		const interval = setInterval(trackUsage, 60_000);
+		document.addEventListener('visibilitychange', trackUsage);
+		window.addEventListener('pagehide', trackUsage);
+		return () => {
+			trackUsage();
+			clearInterval(interval);
+			document.removeEventListener('visibilitychange', trackUsage);
+			window.removeEventListener('pagehide', trackUsage);
+		};
 	});
 	$effect(() => {
 		// şifre sıfırlama bağlantısıyla gelen kişiyi giriş sayfasına yönlendir
@@ -54,6 +77,7 @@
 		<nav aria-label={t('nav.main')}>
 			<a href={resolve('/')} aria-current={home ? 'page' : undefined}>{t('nav.lessons')}</a>
 			<a href={resolve('/tecvid')} aria-current={here('/tecvid') ? 'page' : undefined}>{t('nav.tecvit')}</a>
+			<a href={resolve('/oyunlar')} aria-current={here('/oyunlar') ? 'page' : undefined}>{t('nav.games')}</a>
 			<a href={resolve('/ilerleme')} aria-current={here('/ilerleme') ? 'page' : undefined}>{t('nav.progress')}</a>
 			{#if auth.configured && !auth.user}
 				<a href={resolve('/giris')} aria-current={here('/giris') ? 'page' : undefined}>{t('nav.login')}</a>

@@ -32,8 +32,24 @@
 	let tipCls = $state<Cls | undefined>();
 	let offline = $state<'idle' | 'busy' | 'done' | 'err'>('idle');
 	let canOffline = $state(false);
+	let elapsedMs = $state(0);
+	let lastFinishedMs = $state(0);
+	let sessionActive = $state(false);
+	let trackedMs = 0;
+	let segmentStartedAt = 0;
+	let trackingPlaying = false;
+	let trackingStarted = false;
+	let trackedCycles = player.cycles;
+	let elapsedTimer: ReturnType<typeof setInterval>;
+	const formatDuration = (ms: number) => {
+		const seconds = Math.floor(ms / 1000);
+		return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+	};
 
 	onMount(async () => {
+		elapsedTimer = setInterval(() => {
+			if (trackingStarted) elapsedMs = trackedMs + (trackingPlaying ? performance.now() - segmentStartedAt : 0);
+		}, 250);
 		await player.init();
 		const linkedWordParam = new URLSearchParams(location.search).get('word');
 		if (linkedWordParam !== null) {
@@ -48,7 +64,7 @@
 			if (await c.match(asset(`audio/${lesson.slug}.mp3` as never))) offline = 'done';
 		}
 	});
-	onDestroy(() => player.destroy());
+	onDestroy(() => { clearInterval(elapsedTimer); player.destroy(); });
 
 	function resize(d: number) {
 		prefs.size = Math.min(1.7, Math.max(0.8, +(prefs.size + d).toFixed(2)));
@@ -81,14 +97,29 @@
 	const stepsDone = $derived(progress.steps(lesson.slug));
 	const rewards = $derived(rewardItems(lesson, i18n.lang));
 
-	let seen = 0;
 	$effect(() => {
 		const c = player.cycles;
-		if (c === seen) return;
-		seen = c;
-		if (mode === 'solo') return;
-		if (player.lastCycleAyah === null) progress.mark(lesson.slug, mode);
-		else progress.activity();
+		const playing = player.playing;
+		const now = performance.now();
+		if (playing && !trackingPlaying) {
+			if (!trackingStarted) { trackingStarted = true; trackedMs = 0; sessionActive = true; }
+			segmentStartedAt = now;
+		}
+		if (!playing && trackingPlaying) trackedMs += now - segmentStartedAt;
+		trackingPlaying = playing;
+		if (c !== trackedCycles) {
+			if (trackingPlaying) trackedMs += now - segmentStartedAt;
+			lastFinishedMs = trackedMs;
+			if (trackedMs >= 1000 && mode !== 'solo' && player.status !== 'demo') {
+				progress.recordLessonTime(lesson.slug, trackedMs / 1000, player.ayah === null);
+			}
+			trackedCycles = c;
+			trackedMs = 0; trackingStarted = false; trackingPlaying = false; sessionActive = false; elapsedMs = 0;
+			if (mode !== 'solo') {
+				if (player.lastCycleAyah === null) progress.mark(lesson.slug, mode);
+				else progress.activity();
+			}
+		} else if (trackingStarted) elapsedMs = trackedMs + (trackingPlaying ? now - segmentStartedAt : 0);
 	});
 
 	async function saveOffline() {
@@ -159,6 +190,10 @@
 
 	<Stage {lay} active={player.active} playing={player.playing} selectedAyah={player.ayah} {onword} />
 	<div class="lg"><Legend /></div>
+	<div class="read-time card" aria-live="polite">
+		<div><span class="muted">{sessionActive ? 'Bu okuma' : lastFinishedMs ? 'Son tamamlanan okuma' : 'Okuma süresi'}</span><strong>{formatDuration(sessionActive ? elapsedMs : lastFinishedMs)}</strong></div>
+		<div><span class="muted">En iyi tam sûre</span><strong>{progress.lessons[lesson.slug]?.timing?.bestSeconds ? formatDuration(progress.lessons[lesson.slug]!.timing!.bestSeconds! * 1000) : '—'}</strong></div>
+	</div>
 
 	<div class="stack">
 		{#key mode}
@@ -179,7 +214,7 @@
 		<section class="sec">
 			<h2>{t('sec.record')}</h2>
 			<p class="muted">Eşli çalışma için aynı ayeti ayrı ayrı kaydedin. Kayıtlar bu cihazda kalır; her öğrenci kaydını indirip öğretmeniyle paylaşabilir. Tecvid değerlendirmesini öğretmen yapar.</p>
-			<RecorderPanel slug={lesson.slug} {lay} {player} />
+			<RecorderPanel slug={lesson.slug} {lay} {player} onrecorded={(seconds, fullLesson) => { lastFinishedMs = seconds * 1000; progress.recordLessonTime(lesson.slug, seconds, fullLesson); }} />
 		</section>
 	{/if}
 
@@ -269,6 +304,7 @@
 		display: grid;
 		gap: 0.75rem;
 	}
+	.read-time{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.75rem 1rem}.read-time>div{display:grid;gap:.15rem}.read-time strong{font-variant-numeric:tabular-nums;font-size:1.15rem}
 	.sec {
 		display: grid;
 		gap: 0.75rem;
